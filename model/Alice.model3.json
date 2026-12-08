@@ -4,10 +4,44 @@
 		"Moc": "Alice.moc3",
 		"Textures": [
 			"Alice.2048/texture_00.png",
-			"Alice.2048/texture_01.png"
+			"Alice.2048/texture_01.png",
+			"Alice.2048/texture_02.png",
+			"Alice.2048/texture_03.png",
+			"Alice.2048/texture_04.png",
+			"Alice.2048/texture_05.png"
 		],
 		"Physics": "Alice.physics3.json",
 		"DisplayInfo": "Alice.cdi3.json",
+		"Expressions": [
+			{
+				"Name": "Smile",
+				"File": "Alice.smile.exp3.json"
+			},
+			{
+				"Name": "Sad",
+				"File": "Alice.sad.exp3.json"
+			},
+			{
+				"Name": "Angry",
+				"File": "Alice.angry.exp3.json"
+			},
+			{
+				"Name": "Surprised",
+				"File": "Alice.surprised.exp3.json"
+			},
+			{
+				"Name": "Shy",
+				"File": "Alice.shy.exp3.json"
+			},
+			{
+				"Name": "Sleepy",
+				"File": "Alice.sleepy.exp3.json"
+			},
+			{
+				"Name": "Gloomy",
+				"File": "Alice.gloom.exp3.json"
+			}
+		],
 		"Motions": {
 			"Idle": [
 				{
@@ -27,6 +61,11 @@
 			"Shake": [
 				{
 					"File": "Alice.shake.motion3.json"
+				}
+			],
+			"Talk": [
+				{
+					"File": "Alice.talk.motion3.json"
 				}
 			]
 		}
