@@ -35,25 +35,25 @@
    const t=(performance.now()-t0)/1000;
    // blink every ~3.4s, 0.22s close-open
    const bt=t%3.4; let eye=1;
-   if(bt>3.05){const p=(bt-3.05)/0.35; eye=p<0.5?1-p*2:(p-0.5)*2;}
+   if(bt>3.08){const p=(bt-3.08)/0.28; const q=p<0.5?p*2:(1-p)*2; eye=1-q*q*(3-2*q);}
    set('ParamEyeLOpen',eye); set('ParamEyeROpen',eye);
    set('ParamBreath',0.5+0.5*Math.sin(t*1.6));
    set('ParamAngleX',Math.sin(t*0.45)*7);
    set('ParamAngleY',Math.sin(t*0.62+1)*4);
    set('ParamAngleZ',Math.sin(t*0.38)*2.5);
    set('ParamBodyAngleX',Math.sin(t*0.45)*3);
-   set('ParamEyeBallX',Math.sin(t*0.45)*0.35);
-   set('ParamEyeBallY',Math.sin(t*0.62)*0.15);
+   set('ParamEyeBallX',Math.sin(t*0.45)*0.12);
+   set('ParamEyeBallY',Math.sin(t*0.62)*0.06);
    // silent talking 2.2s every 7s
    const mt=t%7; let mouth=0;
-   if(mt>4.2&&mt<6.4){mouth=Math.max(0,Math.sin((mt-4.2)*9))*0.55*(0.6+0.4*Math.sin((mt-4.2)*3.1));}
+   if(mt>4.2&&mt<6.4){mouth=Math.max(0,Math.sin((mt-4.2)*9))*0.5*(0.6+0.4*Math.sin((mt-4.2)*3.1));}
    set('ParamMouthOpenY',mouth);
-   set('ParamMouthForm',0.6);
+   set('ParamMouthForm',0.15);
    if(pose==='blink'){set('ParamEyeLOpen',0);set('ParamEyeROpen',0);set('ParamMouthOpenY',0);}
-   if(pose==='halfblink'){set('ParamEyeLOpen',0.45);set('ParamEyeROpen',0.45);set('ParamMouthOpenY',0);}
-   if(pose==='mouth-small'){set('ParamMouthOpenY',0.3);}
-   if(pose==='mouth-wide'){set('ParamMouthOpenY',0.85);}
-   if(pose==='mouth-o'){set('ParamMouthOpenY',0.6);set('ParamMouthForm',-1);}
+   if(pose==='halfblink'){set('ParamEyeLOpen',0.3);set('ParamEyeROpen',0.3);set('ParamMouthOpenY',0);}
+   if(pose==='mouth-small'){set('ParamMouthOpenY',0.4);}
+   if(pose==='mouth-wide'){set('ParamMouthOpenY',0.62);}
+   if(pose==='mouth-o'){set('ParamMouthOpenY',0.55);set('ParamMouthForm',-1);}
    if(pose==='head'){set('ParamAngleX',18);set('ParamAngleY',-6);set('ParamMouthOpenY',0);}
    if(pose==='rest'){set('ParamAngleX',0);set('ParamAngleY',0);set('ParamAngleZ',0);set('ParamMouthOpenY',0);set('ParamEyeLOpen',1);set('ParamEyeROpen',1);}
  });
