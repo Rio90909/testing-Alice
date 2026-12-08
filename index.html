@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Alice — Live2D test</title>
+<title>Alice — body/head only</title>
 <style>
  html,body{margin:0;height:100%;background:#fdf6f8;overflow:hidden}
  #stage{position:fixed;inset:0}
@@ -26,37 +26,82 @@
    model.y=innerHeight/2;
  }
  fit(); addEventListener('resize',fit);
- const core=model.internalModel.coreModel;
+
+ const internal=model.internalModel;
+ const core=internal.coreModel;
+
+ // --- Disable every automatic face system ---
+ // No auto Idle motion (it contains blink/gaze/brow curves), no Talk/Blink
+ // motions are ever started, no internal Cubism eye-blink, no expressions,
+ // no breath-driven natural movements, no focus/gaze following.
+ try{ internal.motionManager.stopAllMotions(); }catch(e){}
+ try{ internal.motionManager.groups.idle='__none__'; }catch(e){}
+ try{ internal.motionManager.expressionManager=undefined; }catch(e){}
+ internal.eyeBlink=undefined;
+ internal.breath=undefined;
+ if(internal.focusController){ internal.focusController.x=0; internal.focusController.y=0; }
+
+ // --- Lock the whole face at model rest defaults ---
+ // Eyes (open/gaze/form/smile/squint/bounce), brows and mouth are pinned to
+ // their moc3 default values every frame, so the face stays exactly like the
+ // approved GPT base picture. No blinking, no gaze, no mouth movement.
+ const FACE_IDS=[
+  'ParamEyeLOpen','ParamEyeROpen','ParamEyeBallX','ParamEyeBallY',
+  'ParamEyeBallForm','ParamEyeLSmile','ParamEyeRSmile',
+  'ParamEyeLForm','ParamEyeRForm','ParamEyeLSquint','ParamEyeRSquint',
+  'ParamEyeBallLX','ParamEyeBallLY','ParamEyeBallRX','ParamEyeBallRY',
+  'ParamEyeLBounce','ParamEyeRBounce',
+  'ParamBrowLY','ParamBrowRY','ParamBrowLX','ParamBrowRX',
+  'ParamBrowLAngle','ParamBrowRAngle','ParamBrowLForm','ParamBrowRForm',
+  'ParamBrowLSpring','ParamBrowRSpring',
+  'ParamMouthForm','ParamMouthOpenY','ParamMouthX',
+  'ParamMouthPuckerWiden','ParamMouthShrug','ParamMouthPressLipOpen',
+  'ParamMouthFunnel','ParamMouthCornerL','ParamMouthCornerR',
+  'ParamMouthPuckerWidenL','ParamMouthPuckerWidenR','ParamMouthSpring'
+ ];
+ const faceDefaults={};
+ for(const id of FACE_IDS){
+   try{
+     const idx=core.getParameterIndex(id);
+     if(idx>=0) faceDefaults[id]=core.getParameterDefaultValue(idx);
+   }catch(e){}
+ }
  const set=(id,v)=>{try{core.setParameterValueById(id,v)}catch(e){}};
+ function lockFace(){ for(const id in faceDefaults) set(id,faceDefaults[id]); }
+
+ // --- Gentle body / head / hair animation only ---
  const t0=performance.now();
- // deterministic pose override for screenshots: ?pose=blink|mouth|talk|head
- const pose=new URLSearchParams(location.search).get('pose');
- model.internalModel.on('beforeModelUpdate',()=>{
-   const t=(performance.now()-t0)/1000;
-   // blink every ~3.4s, 0.22s close-open
-   const bt=t%3.4; let eye=1;
-   if(bt>3.08){const p=(bt-3.08)/0.28; const q=p<0.5?p*2:(1-p)*2; eye=1-q*q*(3-2*q);}
-   set('ParamEyeLOpen',eye); set('ParamEyeROpen',eye);
-   set('ParamBreath',0.5+0.5*Math.sin(t*1.6));
-   set('ParamAngleX',Math.sin(t*0.45)*7);
-   set('ParamAngleY',Math.sin(t*0.62+1)*4);
-   set('ParamAngleZ',Math.sin(t*0.38)*2.5);
-   set('ParamBodyAngleX',Math.sin(t*0.45)*3);
-   set('ParamEyeBallX',Math.sin(t*0.45)*0.12);
-   set('ParamEyeBallY',Math.sin(t*0.62)*0.06);
-   // silent talking 2.2s every 7s
-   const mt=t%7; let mouth=0;
-   if(mt>4.2&&mt<6.4){mouth=Math.max(0,Math.sin((mt-4.2)*9))*0.5*(0.6+0.4*Math.sin((mt-4.2)*3.1));}
-   set('ParamMouthOpenY',mouth);
-   set('ParamMouthForm',0.15);
-   if(pose==='blink'){set('ParamEyeLOpen',0);set('ParamEyeROpen',0);set('ParamMouthOpenY',0);}
-   if(pose==='halfblink'){set('ParamEyeLOpen',0.3);set('ParamEyeROpen',0.3);set('ParamMouthOpenY',0);}
-   if(pose==='mouth-small'){set('ParamMouthOpenY',0.4);}
-   if(pose==='mouth-wide'){set('ParamMouthOpenY',0.62);}
-   if(pose==='mouth-o'){set('ParamMouthOpenY',0.55);set('ParamMouthForm',-1);}
-   if(pose==='head'){set('ParamAngleX',18);set('ParamAngleY',-6);set('ParamMouthOpenY',0);}
-   if(pose==='rest'){set('ParamAngleX',0);set('ParamAngleY',0);set('ParamAngleZ',0);set('ParamMouthOpenY',0);set('ParamEyeLOpen',1);set('ParamEyeROpen',1);}
- });
+ function pose(){
+   const t=(window.__aliceFreeze!=null)
+     ? window.__aliceFreeze
+     : (performance.now()-t0)/1000;
+   set('ParamBreath',0.5+0.5*Math.sin(t*1.4));          // slow breathing
+   set('ParamAngleX',Math.sin(t*0.42)*5);               // gentle head turn
+   set('ParamAngleY',Math.sin(t*0.55+1)*2.5);           // gentle head nod
+   set('ParamAngleZ',Math.sin(t*0.34)*1.5);             // slight head tilt
+   set('ParamBodyAngleX',Math.sin(t*0.42)*2);           // body sway with head
+   set('ParamBodyAngleZ',Math.sin(t*0.34)*0.8);
+   lockFace();
+ }
+ // Apply the pose before physics so hair/ribbon physics follows the gentle
+ // head/body values (physics inputs are then constant for eyes/mouth).
+ if(internal.physics && internal.physics.evaluate){
+   const origEvaluate=internal.physics.evaluate.bind(internal.physics);
+   internal.physics.evaluate=(m,dt)=>{ pose(); return origEvaluate(m,dt); };
+ }
+ // Re-apply after physics/expressions would have run, right before render,
+ // so nothing can move the face in the drawn frame.
+ internal.on('beforeModelUpdate',pose);
+
+ // QA hooks (invisible): verify face params stay at rest defaults.
+ window.__aliceFaceDefaults=faceDefaults;
+ window.__aliceFaceState=()=>{
+   const out={};
+   for(const id in faceDefaults){
+     try{ out[id]=core.getParameterValueById(id); }catch(e){}
+   }
+   return out;
+ };
  window.__aliceReady=true;
 })();
 </script></body></html>
